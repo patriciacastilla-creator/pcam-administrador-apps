@@ -56,17 +56,32 @@ const linkSeguro = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 
 /* ---------- Datos ---------- */
 async function cargar() {
+  let locales = null;
   try {
     const guardado = localStorage.getItem(CLAVE);
-    if (guardado) { apps = JSON.parse(guardado); return; }
+    if (guardado) locales = JSON.parse(guardado);
   } catch { /* almacenamiento no disponible */ }
+
+  let delArchivo = APPS_INICIALES;
   try {
     const r = await fetch("apps.json", { cache: "no-store" });
-    apps = r.ok ? await r.json() : APPS_INICIALES;
-  } catch {
-    apps = APPS_INICIALES;
+    if (r.ok) delArchivo = await r.json();
+  } catch { /* se usa la copia de respaldo */ }
+
+  if (!locales) {
+    apps = delArchivo;
+  } else {
+    // Suma las apps nuevas de apps.json que este navegador todavía no tiene
+    // (sin volver a traer las que se eliminaron a propósito).
+    const borradas = leerBorradas();
+    const ids = new Set(locales.map((a) => a.id));
+    apps = locales.concat(delArchivo.filter((a) => !ids.has(a.id) && !borradas.includes(a.id)));
   }
   guardar();
+}
+
+function leerBorradas() {
+  try { return JSON.parse(localStorage.getItem(CLAVE + "-borradas") || "[]"); } catch { return []; }
 }
 
 function guardar() {
@@ -272,6 +287,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const a = apps.find((x) => x.id === editandoId);
     if (a && confirm(`¿Eliminar "${a.nombre}"? Esta acción no se puede deshacer.`)) {
       apps = apps.filter((x) => x.id !== editandoId);
+      try { localStorage.setItem(CLAVE + "-borradas", JSON.stringify([...leerBorradas(), editandoId])); } catch {}
       guardar();
       $("#dlgApp").close();
       pintar();

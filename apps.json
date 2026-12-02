@@ -1,5 +1,43 @@
 [
   {
+    "id": "monografias-ib",
+    "nombre": "Monografías IB",
+    "descripcion": "Registro de supervisión de Monografías IB (Informática): encuentros, criterios A–E, reflexiones y panel de coordinación con roles para coordinación, docentes y estudiantes.",
+    "url": "https://patriciacastilla-creator.github.io/monografia/",
+    "repo": "https://github.com/patriciacastilla-creator/monografia",
+    "categoria": "Educación",
+    "estado": "publicada",
+    "icono": "📚",
+    "color": "celeste",
+    "etiquetas": [
+      "IB",
+      "monografía",
+      "supervisión",
+      "Supabase"
+    ],
+    "fecha": "2026-12-01",
+    "notas": "Primera evaluación 2027. Datos guardados en Supabase.",
+    "favorita": true
+  },
+  {
+    "id": "asistencia",
+    "nombre": "Asistencia",
+    "descripcion": "Registro de asistencia de los alumnos.",
+    "url": "",
+    "repo": "",
+    "categoria": "Educación",
+    "estado": "desarrollo",
+    "icono": "✅",
+    "color": "salvia",
+    "etiquetas": [
+      "asistencia",
+      "alumnos"
+    ],
+    "fecha": "2026-12-01",
+    "notas": "Falta agregar el enlace de la app y del código.",
+    "favorita": false
+  },
+  {
     "id": "ejemplo-1",
     "nombre": "Planificador STEAM Maker",
     "descripcion": "Diseña proyectos ABP STEAM con cultura maker para secundaria.",
@@ -9,7 +47,11 @@
     "estado": "desarrollo",
     "icono": "🛠️",
     "color": "lavanda",
-    "etiquetas": ["ABP", "STEAM", "secundaria"],
+    "etiquetas": [
+      "ABP",
+      "STEAM",
+      "secundaria"
+    ],
     "fecha": "2026-11-15",
     "notas": "Ejemplo: editá o eliminá esta tarjeta.",
     "favorita": true
@@ -24,7 +66,10 @@
     "estado": "publicada",
     "icono": "✦",
     "color": "rosa",
-    "etiquetas": ["organización", "portafolio"],
+    "etiquetas": [
+      "organización",
+      "portafolio"
+    ],
     "fecha": "2026-12-01",
     "notas": "",
     "favorita": false
@@ -39,7 +84,10 @@
     "estado": "idea",
     "icono": "📋",
     "color": "salvia",
-    "etiquetas": ["rúbricas", "evaluación"],
+    "etiquetas": [
+      "rúbricas",
+      "evaluación"
+    ],
     "fecha": "2026-10-20",
     "notas": "Ejemplo: editá o eliminá esta tarjeta.",
     "favorita": false
