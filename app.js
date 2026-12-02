@@ -1,8 +1,7 @@
 /* ==========================================================
    PCAM · Administrador de aplicaciones
-   Todo funciona en el navegador. Los datos se guardan en
-   localStorage y se pueden exportar/importar como JSON.
-   La primera vez se cargan desde apps.json.
+   Todos pueden ver la lista (apps.json). Solo la dueña del
+   repositorio, con su llave de GitHub, puede modificarla.
    ========================================================== */
 
 const CLAVE = "pcam-apps-v1";
@@ -62,38 +61,144 @@ const nombreEstado = (id) => (ESTADOS.find((e) => e.id === id) || ESTADOS[0]).no
 const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 const linkSeguro = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 
-/* ---------- Datos ---------- */
+/* ---------- Seguridad y datos ----------
+   · Visitantes: solo ven la lista publicada en apps.json.
+   · Administradora: entra con su llave de GitHub (token) y cada
+     cambio se guarda directamente en apps.json del repositorio.
+   GitHub rechaza cualquier cambio hecho sin una llave con permiso
+   de escritura, así que nadie más puede modificar la lista. */
+const GITHUB = { duena: "patriciacastilla-creator", repo: "pcam-administrador-apps", rama: "main", archivo: "apps.json" };
+const API = `https://api.github.com/repos/${GITHUB.duena}/${GITHUB.repo}/contents/${GITHUB.archivo}`;
+const CLAVE_TOKEN = CLAVE + "-token";
+
+let token = null;
+let esAdmin = false;
+let shaArchivo = null; // versión de apps.json en GitHub (evita pisar cambios)
+
+const leerToken = () => { try { return localStorage.getItem(CLAVE_TOKEN); } catch { return null; } };
+const encabezados = () => ({ Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" });
+const aBase64 = (texto) => { const b = new TextEncoder().encode(texto); let s = ""; b.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
+const deBase64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+// Comprueba que la llave sea de la dueña del repositorio y que pueda escribir en él.
+async function verificarToken(t) {
+  const h = { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json" };
+  const ru = await fetch("https://api.github.com/user", { headers: h });
+  if (ru.status === 401) throw new Error("La llave no es válida o ya venció.");
+  if (!ru.ok) throw new Error("No se pudo comprobar la llave. Probá de nuevo en un momento.");
+  const usuario = await ru.json();
+  if ((usuario.login || "").toLowerCase() !== GITHUB.duena.toLowerCase())
+    throw new Error("Esta llave no pertenece a la cuenta dueña del panel.");
+  const rr = await fetch(`https://api.github.com/repos/${GITHUB.duena}/${GITHUB.repo}`, { headers: h });
+  const repo = rr.ok ? await rr.json() : null;
+  if (repo && repo.permissions && repo.permissions.push === false)
+    throw new Error("La llave no tiene permiso para guardar cambios (Contents: Read and write).");
+}
+
+async function cargarDesdeGitHub() {
+  const r = await fetch(`${API}?ref=${GITHUB.rama}&t=${Date.now()}`, { headers: encabezados(), cache: "no-store" });
+  if (!r.ok) throw new Error("No se pudo leer la lista desde GitHub.");
+  const datos = await r.json();
+  shaArchivo = datos.sha;
+  apps = JSON.parse(deBase64(datos.content));
+}
+
 async function cargar() {
-  let locales = null;
-  try {
-    const guardado = localStorage.getItem(CLAVE);
-    if (guardado) locales = JSON.parse(guardado);
-  } catch { /* almacenamiento no disponible */ }
-
-  let delArchivo = APPS_INICIALES;
-  try {
-    const r = await fetch("apps.json", { cache: "no-store" });
-    if (r.ok) delArchivo = await r.json();
-  } catch { /* se usa la copia de respaldo */ }
-
-  if (!locales) {
-    apps = delArchivo;
-  } else {
-    // Suma las apps nuevas de apps.json que este navegador todavía no tiene
-    // (sin volver a traer las que se eliminaron a propósito).
-    const borradas = leerBorradas();
-    const ids = new Set(locales.map((a) => a.id));
-    apps = locales.concat(delArchivo.filter((a) => !ids.has(a.id) && !borradas.includes(a.id)));
+  token = leerToken();
+  if (token) {
+    try {
+      await verificarToken(token);
+      esAdmin = true;
+      await cargarDesdeGitHub();
+      return;
+    } catch (e) {
+      esAdmin = false;
+      if (/válida|venció|pertenece|permiso/.test(e.message)) cerrarSesion(true);
+      aviso(e.message);
+    }
   }
-  guardar();
+  try {
+    const r = await fetch("apps.json?t=" + Date.now(), { cache: "no-store" });
+    apps = r.ok ? await r.json() : APPS_INICIALES;
+  } catch {
+    apps = APPS_INICIALES;
+  }
 }
 
-function leerBorradas() {
-  try { return JSON.parse(localStorage.getItem(CLAVE + "-borradas") || "[]"); } catch { return []; }
+// Guarda la lista completa en GitHub. Devuelve "ok", "recargado" o "error".
+async function guardar(mensaje = "Actualiza la lista de aplicaciones") {
+  if (!esAdmin) { aviso("Solo la administradora puede hacer cambios"); return "error"; }
+  aviso("Guardando en GitHub…", true);
+  const cuerpo = { message: mensaje, content: aBase64(JSON.stringify(apps, null, 2) + "\n"), branch: GITHUB.rama, sha: shaArchivo };
+  try {
+    const r = await fetch(API, { method: "PUT", headers: { ...encabezados(), "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    if (r.status === 409 || r.status === 422) {
+      await cargarDesdeGitHub();
+      pintar();
+      aviso("La lista cambió desde otro dispositivo. Se recargó: repetí el cambio.");
+      return "recargado";
+    }
+    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("La llave ya no tiene permiso. Volvé a ingresar.");
+    if (!r.ok) throw new Error("No se pudo guardar. Revisá tu conexión.");
+    shaArchivo = (await r.json()).content.sha;
+    aviso("Guardado ✓ · La página pública se actualiza en 1–2 minutos");
+    return "ok";
+  } catch (e) {
+    aviso(e.message);
+    return "error";
+  }
 }
 
-function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(apps)); } catch { /* sin almacenamiento */ }
+// Aplica un cambio y lo guarda; si GitHub lo rechaza, lo deshace.
+async function cambiar(modificar, mensaje) {
+  if (!esAdmin) return aviso("Solo la administradora puede hacer cambios");
+  const antes = structuredClone(apps);
+  modificar();
+  pintar();
+  const r = await guardar(mensaje);
+  if (r === "error") { apps = antes; pintar(); }
+  return r;
+}
+
+function aplicarModo() {
+  document.body.classList.toggle("admin", esAdmin);
+}
+
+function cerrarSesion(silencioso = false) {
+  try { localStorage.removeItem(CLAVE_TOKEN); } catch {}
+  token = null;
+  esAdmin = false;
+  shaArchivo = null;
+  aplicarModo();
+  if (!silencioso) aviso("Sesión cerrada en este dispositivo");
+}
+
+async function ingresar(e) {
+  e.preventDefault();
+  const t = $("#inputToken").value.trim();
+  const err = $("#loginError");
+  const btn = $("#btnLoginOk");
+  err.hidden = true;
+  btn.disabled = true;
+  btn.textContent = "Comprobando…";
+  try {
+    await verificarToken(t);
+    token = t;
+    try { localStorage.setItem(CLAVE_TOKEN, t); } catch {}
+    esAdmin = true;
+    await cargarDesdeGitHub();
+    aplicarModo();
+    pintar();
+    $("#dlgLogin").close();
+    aviso("¡Hola! Ya podés agregar y editar aplicaciones");
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ingresar";
+    $("#inputToken").value = esAdmin ? "" : $("#inputToken").value;
+  }
 }
 
 /* ---------- Interfaz ---------- */
@@ -154,7 +259,7 @@ function tarjeta(a) {
         <h3>${esc(a.nombre)}</h3>
         <span class="cat">${esc(a.categoria || "Sin categoría")}</span>
       </div>
-      <button class="fav ${a.favorita ? "on" : ""}" data-fav="${a.id}" title="Favorita" aria-label="Marcar como favorita">★</button>
+      <button class="fav ${a.favorita ? "on" : ""}" data-fav="${esc(a.id)}" title="Favorita" aria-label="Marcar como favorita">★</button>
     </div>
     <div class="card-body">
       ${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ""}
@@ -165,7 +270,7 @@ function tarjeta(a) {
       ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Abrir ↗</a>` : ""}
       ${repo ? `<a href="${esc(repo)}" target="_blank" rel="noopener">Código</a>` : ""}
       <span class="grow"></span>
-      <button data-editar="${a.id}">Editar</button>
+      <button class="solo-admin" data-editar="${esc(a.id)}">Editar</button>
     </div>
   </article>`;
 }
@@ -181,12 +286,12 @@ function pintar() {
   document.querySelectorAll(".view-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.vista === vista));
 }
 
-function aviso(texto) {
+function aviso(texto, fijo = false) {
   const t = $("#toast");
   t.textContent = texto;
   t.classList.add("show");
   clearTimeout(aviso._t);
-  aviso._t = setTimeout(() => t.classList.remove("show"), 2200);
+  if (!fijo) aviso._t = setTimeout(() => t.classList.remove("show"), 3200);
 }
 
 /* ---------- Selector de emojis ---------- */
@@ -241,7 +346,7 @@ function abrirFormulario(id = null) {
   f.nombre.focus();
 }
 
-function guardarFormulario(e) {
+async function guardarFormulario(e) {
   e.preventDefault();
   const f = $("#formApp");
   const datos = {
@@ -259,16 +364,13 @@ function guardarFormulario(e) {
     color: document.querySelector('.swatch[aria-checked="true"]')?.dataset.color || "lavanda",
   };
   if (!datos.nombre) return;
-  if (editandoId) {
-    apps = apps.map((a) => (a.id === editandoId ? { ...a, ...datos } : a));
-    aviso("Cambios guardados");
-  } else {
-    apps.push({ id: nuevoId(), ...datos });
-    aviso("Aplicación agregada");
-  }
-  guardar();
+  const id = editandoId;
   $("#dlgApp").close();
-  pintar();
+  if (id) {
+    await cambiar(() => { apps = apps.map((a) => (a.id === id ? { ...a, ...datos } : a)); }, `Edita la aplicación «${datos.nombre}»`);
+  } else {
+    await cambiar(() => { apps.push({ id: nuevoId(), ...datos }); }, `Agrega la aplicación «${datos.nombre}»`);
+  }
 }
 
 /* ---------- Exportar / importar ---------- */
@@ -286,18 +388,17 @@ function importar(e) {
   const archivo = e.target.files[0];
   if (!archivo) return;
   const lector = new FileReader();
-  lector.onload = () => {
-    try {
-      const datos = JSON.parse(lector.result);
-      if (!Array.isArray(datos)) throw new Error();
-      apps = datos.map((a) => ({ id: a.id || nuevoId(), etiquetas: [], ...a }));
-      guardar();
-      pintar();
-      aviso(`Se importaron ${apps.length} aplicaciones`);
-    } catch {
-      aviso("El archivo no tiene el formato correcto");
-    }
+  lector.onload = async () => {
     e.target.value = "";
+    let datos;
+    try {
+      datos = JSON.parse(lector.result);
+      if (!Array.isArray(datos)) throw new Error();
+    } catch {
+      return aviso("El archivo no tiene el formato correcto");
+    }
+    if (!confirm(`Se va a reemplazar la lista actual por ${datos.length} aplicaciones del archivo. ¿Continuar?`)) return;
+    await cambiar(() => { apps = datos.map((a) => ({ id: a.id || nuevoId(), etiquetas: [], ...a })); }, "Importa una lista de aplicaciones");
   };
   lector.readAsText(archivo);
 }
@@ -334,16 +435,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#formApp").addEventListener("submit", guardarFormulario);
   document.querySelectorAll("[data-cerrar]").forEach((b) => b.addEventListener("click", () => $("#dlgApp").close()));
 
-  $("#btnEliminar").addEventListener("click", () => {
-    const a = apps.find((x) => x.id === editandoId);
-    if (a && confirm(`¿Eliminar "${a.nombre}"? Esta acción no se puede deshacer.`)) {
-      apps = apps.filter((x) => x.id !== editandoId);
-      try { localStorage.setItem(CLAVE + "-borradas", JSON.stringify([...leerBorradas(), editandoId])); } catch {}
-      guardar();
+  $("#btnEliminar").addEventListener("click", async () => {
+    const id = editandoId;
+    const a = apps.find((x) => x.id === id);
+    if (a && confirm(`¿Eliminar "${a.nombre}"?`)) {
       $("#dlgApp").close();
-      pintar();
-      aviso("Aplicación eliminada");
+      await cambiar(() => { apps = apps.filter((x) => x.id !== id); }, `Elimina la aplicación «${a.nombre}»`);
     }
+  });
+
+  // Ingreso / salida de la administradora
+  aplicarModo();
+  $("#btnIngresar").addEventListener("click", () => {
+    $("#loginError").hidden = true;
+    $("#dlgLogin").showModal();
+    $("#inputToken").focus();
+  });
+  $("#formLogin").addEventListener("submit", ingresar);
+  document.querySelectorAll("[data-cerrar-login]").forEach((b) => b.addEventListener("click", () => $("#dlgLogin").close()));
+  $("#btnSalir").addEventListener("click", () => {
+    if (confirm("¿Cerrar la sesión en este dispositivo? Para volver a editar vas a necesitar tu llave.")) cerrarSesion();
   });
 
   $("#selectorColor").addEventListener("click", (e) => {
@@ -354,13 +465,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   $("#listado").addEventListener("click", (e) => {
     const ed = e.target.closest("[data-editar]");
-    if (ed) return abrirFormulario(ed.dataset.editar);
+    if (ed) return esAdmin && abrirFormulario(ed.dataset.editar);
     const fav = e.target.closest("[data-fav]");
-    if (fav) {
-      const a = apps.find((x) => x.id === fav.dataset.fav);
-      a.favorita = !a.favorita;
-      guardar();
-      pintar();
+    if (fav && esAdmin) {
+      const id = fav.dataset.fav;
+      cambiar(() => { const a = apps.find((x) => x.id === id); a.favorita = !a.favorita; }, "Cambia una favorita");
     }
   });
 

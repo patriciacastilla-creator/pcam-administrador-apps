@@ -19,17 +19,28 @@ Un panel personal, elegante y en tonos pastel, para tener **todas mis aplicacion
 | 🔎 **Buscar y filtrar** | Encontrar apps por texto, categoría o estado. |
 | ★ **Favoritas** | Destacar las más importantes. |
 | ▦ / ☰ **Vistas** | Ver en tarjetas o en lista. |
-| ⬇️ **Exportar / Importar** | Descargar una copia (`apps.json`) o cargar una copia guardada. |
+| ⬇️ **Exportar / Importar** | Descargar una copia de respaldo (`apps.json`) o cargar una copia guardada (solo en modo edición). |
+| 🔒 **Ingresar** | Entrar en modo edición con tu llave de GitHub. |
 
-## ¿Dónde se guardan mis datos?
+## 🔒 Seguridad: quién puede cambiar la lista
 
-1. **En el navegador** (automático): cada cambio queda guardado en la computadora y el navegador donde lo hiciste.
-2. **En GitHub** (permanente): para que tu lista sea la misma en cualquier dispositivo:
-   1. Tocá **Exportar** → se descarga `apps.json`.
-   2. En este repositorio, abrí `apps.json` → ícono del lápiz ✏️ (o *Add file → Upload files*) y reemplazalo por el nuevo.
-   3. Guardá con **Commit changes**.
+- **Cualquier persona** que abra el panel puede **ver** las aplicaciones, buscarlas y abrirlas.
+- **Solo la dueña** (la cuenta `patriciacastilla-creator`) puede **agregar, editar, borrar o marcar favoritas**.
+- Para editar hay que tocar **🔒 Ingresar** y pegar la **llave de acceso de GitHub** (token). El panel comprueba que la llave sea de la cuenta dueña.
+- Cada cambio se guarda **directamente en `apps.json` de este repositorio**. GitHub rechaza cualquier cambio hecho sin una llave con permiso, así que nadie más puede modificar la lista.
 
-> 💡 La primera vez que alguien abre el panel, se cargan las apps de `apps.json`.
+### Cómo crear tu llave (una sola vez por dispositivo)
+
+1. Abrí https://github.com/settings/personal-access-tokens/new (con tu cuenta iniciada).
+2. **Token name:** PCAM panel · **Expiration:** la fecha que quieras (por ejemplo, 1 año).
+3. **Repository access:** *Only select repositories* → `pcam-administrador-apps`.
+4. **Permissions → Repository permissions → Contents:** *Read and write*.
+5. **Generate token** → copiá la llave → en el panel tocá **🔒 Ingresar** y pegala.
+
+> ⚠️ La llave es como una contraseña: no la compartas. Queda guardada solo en el navegador donde la pegaste. En una computadora compartida, tocá **Salir** al terminar.
+> Si la llave vence o la borrás en GitHub, el panel vuelve a modo visita: creá una nueva y volvé a ingresar.
+
+Después de guardar, la página pública tarda **1–2 minutos** en mostrar el cambio.
 
 ## Publicar el panel (GitHub Pages)
 

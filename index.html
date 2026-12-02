@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -21,11 +21,14 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="btn btn-ghost" id="btnExportar" title="Descargar una copia de tus aplicaciones">Exportar</button>
-      <label class="btn btn-ghost" title="Cargar una copia guardada">
+      <span class="badge-admin solo-admin" title="Los cambios se guardan en GitHub">✎ Modo edición</span>
+      <button class="btn btn-ghost solo-admin" id="btnExportar" title="Descargar una copia de tus aplicaciones">Exportar</button>
+      <label class="btn btn-ghost solo-admin" title="Cargar una copia guardada">
         Importar<input type="file" id="inputImportar" accept="application/json" hidden />
       </label>
-      <button class="btn btn-primary" id="btnNueva">+ Nueva aplicación</button>
+      <button class="btn btn-primary solo-admin" id="btnNueva">+ Nueva aplicación</button>
+      <button class="btn btn-ghost solo-admin" id="btnSalir" title="Cerrar la sesión en este dispositivo">Salir</button>
+      <button class="btn btn-ghost solo-visita" id="btnIngresar" title="Solo para la administradora">🔒 Ingresar</button>
     </div>
   </header>
 
@@ -123,8 +126,41 @@
     </form>
   </dialog>
 
+  <!-- Ingreso de la administradora -->
+  <dialog id="dlgLogin">
+    <form id="formLogin">
+      <header class="dlg-head">
+        <h2>Ingresar</h2>
+        <button type="button" class="icon-btn" data-cerrar-login aria-label="Cerrar">×</button>
+      </header>
+      <div class="login-body">
+        <p>Solo la dueña del repositorio puede agregar, editar o borrar aplicaciones. Para entrar, pegá tu <strong>llave de acceso de GitHub</strong> (token).</p>
+        <label>Llave de acceso
+          <input type="password" id="inputToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required />
+        </label>
+        <p class="login-error" id="loginError" hidden></p>
+        <details>
+          <summary>¿Cómo consigo mi llave?</summary>
+          <ol>
+            <li>Abrí <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a> (con tu cuenta iniciada).</li>
+            <li><strong>Token name:</strong> PCAM panel. <strong>Expiration:</strong> la fecha que quieras (por ejemplo, 1 año).</li>
+            <li><strong>Repository access:</strong> “Only select repositories” → elegí <em>pcam-administrador-apps</em>.</li>
+            <li><strong>Permissions → Repository permissions → Contents:</strong> “Read and write”.</li>
+            <li>Tocá <strong>Generate token</strong>, copiá la llave y pegala acá.</li>
+          </ol>
+          <p class="nota">La llave queda guardada solo en este navegador. No la compartas con nadie: es como una contraseña.</p>
+        </details>
+      </div>
+      <footer class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-cerrar-login>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btnLoginOk">Ingresar</button>
+      </footer>
+    </form>
+  </dialog>
+
   <div id="toast" role="status"></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
