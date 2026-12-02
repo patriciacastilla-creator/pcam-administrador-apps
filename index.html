@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PCAM · Administrador de aplicaciones</title>
+  <meta name="description" content="Panel personal para organizar todas las aplicaciones creadas por PCAM." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Logo PCAM" class="brand-logo" />
+      <div>
+        <h1>PCAM</h1>
+        <p class="brand-sub">Administrador de aplicaciones</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnExportar" title="Descargar una copia de tus aplicaciones">Exportar</button>
+      <label class="btn btn-ghost" title="Cargar una copia guardada">
+        Importar<input type="file" id="inputImportar" accept="application/json" hidden />
+      </label>
+      <button class="btn btn-primary" id="btnNueva">+ Nueva aplicación</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" id="stats" aria-label="Resumen"></section>
+
+    <section class="toolbar" aria-label="Filtros">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="buscar" placeholder="Buscar por nombre, descripción o etiqueta…" />
+      </div>
+      <select id="filtroCategoria" aria-label="Filtrar por categoría"></select>
+      <select id="filtroEstado" aria-label="Filtrar por estado"></select>
+      <select id="orden" aria-label="Ordenar">
+        <option value="reciente">Más recientes</option>
+        <option value="antigua">Más antiguas</option>
+        <option value="nombre">Nombre (A–Z)</option>
+        <option value="favoritas">Favoritas primero</option>
+      </select>
+      <div class="view-toggle" role="group" aria-label="Vista">
+        <button data-vista="grid" class="active" title="Tarjetas">▦</button>
+        <button data-vista="list" title="Lista">☰</button>
+      </div>
+    </section>
+
+    <section id="listado" class="grid" aria-live="polite"></section>
+    <p id="vacio" class="empty" hidden>
+      <img src="assets/logo.svg" alt="" />
+      <span>No hay aplicaciones que coincidan.<br />Probá cambiar los filtros o agregá una nueva.</span>
+    </p>
+  </main>
+
+  <footer class="footer">
+    <img src="assets/favicon.svg" alt="" /> PCAM · Hecho con dedicación
+  </footer>
+
+  <!-- Formulario para crear / editar -->
+  <dialog id="dlgApp">
+    <form method="dialog" id="formApp">
+      <header class="dlg-head">
+        <h2 id="dlgTitulo">Nueva aplicación</h2>
+        <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar">×</button>
+      </header>
+      <div class="form-grid">
+        <label class="span-2">Nombre *
+          <input name="nombre" required maxlength="80" placeholder="Ej.: Planificador STEAM" />
+        </label>
+        <label class="span-2">Descripción
+          <textarea name="descripcion" rows="2" maxlength="300" placeholder="¿Para qué sirve?"></textarea>
+        </label>
+        <label>Enlace de la app
+          <input name="url" type="url" placeholder="https://…" />
+        </label>
+        <label>Repositorio / código
+          <input name="repo" type="url" placeholder="https://github.com/…" />
+        </label>
+        <label>Categoría
+          <input name="categoria" list="listaCategorias" placeholder="Ej.: Educación" />
+          <datalist id="listaCategorias"></datalist>
+        </label>
+        <label>Estado
+          <select name="estado"></select>
+        </label>
+        <label>Ícono (emoji)
+          <input name="icono" maxlength="4" placeholder="📘" />
+        </label>
+        <label>Fecha de creación
+          <input name="fecha" type="date" />
+        </label>
+        <label class="span-2">Etiquetas <small>(separadas por coma)</small>
+          <input name="etiquetas" placeholder="docentes, secundaria, IA" />
+        </label>
+        <fieldset class="span-2 colores">
+          <legend>Color de la tarjeta</legend>
+          <div id="selectorColor"></div>
+        </fieldset>
+        <label class="span-2">Notas
+          <textarea name="notas" rows="3" placeholder="Ideas, pendientes, usuarios…"></textarea>
+        </label>
+        <label class="check span-2"><input type="checkbox" name="favorita" /> Marcar como favorita ★</label>
+      </div>
+      <footer class="dlg-foot">
+        <button type="button" class="btn btn-danger" id="btnEliminar" hidden>Eliminar</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

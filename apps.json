@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ejemplo-1",
+    "nombre": "Planificador STEAM Maker",
+    "descripcion": "Diseña proyectos ABP STEAM con cultura maker para secundaria.",
+    "url": "",
+    "repo": "",
+    "categoria": "Educación",
+    "estado": "desarrollo",
+    "icono": "🛠️",
+    "color": "lavanda",
+    "etiquetas": ["ABP", "STEAM", "secundaria"],
+    "fecha": "2026-11-15",
+    "notas": "Ejemplo: editá o eliminá esta tarjeta.",
+    "favorita": true
+  },
+  {
+    "id": "ejemplo-2",
+    "nombre": "Administrador PCAM",
+    "descripcion": "Este mismo panel: organiza todas mis aplicaciones en un solo lugar.",
+    "url": "https://patriciacastilla-creator.github.io/pcam-administrador-apps/",
+    "repo": "https://github.com/patriciacastilla-creator/pcam-administrador-apps",
+    "categoria": "Herramientas",
+    "estado": "publicada",
+    "icono": "✦",
+    "color": "rosa",
+    "etiquetas": ["organización", "portafolio"],
+    "fecha": "2026-12-01",
+    "notas": "",
+    "favorita": false
+  },
+  {
+    "id": "ejemplo-3",
+    "nombre": "Banco de rúbricas",
+    "descripcion": "Idea: generar y guardar rúbricas para evaluar proyectos.",
+    "url": "",
+    "repo": "",
+    "categoria": "Evaluación",
+    "estado": "idea",
+    "icono": "📋",
+    "color": "salvia",
+    "etiquetas": ["rúbricas", "evaluación"],
+    "fecha": "2026-10-20",
+    "notas": "Ejemplo: editá o eliminá esta tarjeta.",
+    "favorita": false
+  }
+]
