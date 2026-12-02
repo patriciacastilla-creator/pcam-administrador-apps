@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -89,9 +89,16 @@
         <label>Estado
           <select name="estado"></select>
         </label>
-        <label>Ícono (emoji)
-          <input name="icono" maxlength="4" placeholder="📘" />
-        </label>
+        <div class="campo">
+          <span class="campo-lbl" id="lblIcono">Ícono</span>
+          <input type="hidden" name="icono" />
+          <div class="emoji-picker">
+            <button type="button" id="btnEmoji" class="emoji-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="lblIcono btnEmoji">
+              <span id="emojiActual">✦</span><span class="emoji-txt">Elegir emoji</span><span class="chev">▾</span>
+            </button>
+            <div id="panelEmoji" class="emoji-panel" hidden></div>
+          </div>
+        </div>
         <label>Fecha de creación
           <input name="fecha" type="date" />
         </label>
@@ -118,6 +125,6 @@
 
   <div id="toast" role="status"></div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

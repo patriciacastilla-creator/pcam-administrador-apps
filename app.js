@@ -24,6 +24,14 @@ const COLORES = {
   durazno: "#F7DCCB",
 };
 
+const EMOJIS = {
+  "Educación": ["📚", "📘", "📖", "📝", "✏️", "🖊️", "🎓", "🏫", "🧑‍🏫", "👩‍🎓", "📋", "✅", "📅", "🗓️", "📊", "📈", "🧮", "📐", "🔬", "🧪", "🧬", "🌍", "🗺️", "🎨"],
+  "Tecnología": ["💻", "🖥️", "📱", "⌨️", "🖱️", "🤖", "🧠", "⚙️", "🛠️", "🔧", "🔌", "💾", "🗄️", "☁️", "🔒", "🔑", "🌐", "📡", "🧩", "🕹️", "🎮", "🔍", "📦", "🚀"],
+  "Comunicación": ["💬", "🗨️", "📣", "📢", "✉️", "📨", "📞", "🔔", "👥", "🤝", "🙋", "👋"],
+  "Organización": ["📁", "🗂️", "📌", "📎", "🏷️", "⏰", "⏳", "🎯", "🏆", "⭐", "✨", "✦"],
+  "Naturaleza y más": ["🌸", "🌷", "🌿", "🍀", "🌱", "🌙", "☀️", "🌈", "🦋", "🐝", "🎵", "❤️", "💜", "💡", "🔥", "🎁"],
+};
+
 // Copia de respaldo por si la página se abre directamente desde el disco (file://)
 const APPS_INICIALES = [
   {
@@ -181,6 +189,28 @@ function aviso(texto) {
   aviso._t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+/* ---------- Selector de emojis ---------- */
+function elegirEmoji(e) {
+  $("#formApp").icono.value = e;
+  $("#emojiActual").textContent = e || "✦";
+  document.querySelectorAll(".emoji-op").forEach((b) => b.setAttribute("aria-selected", b.dataset.emoji === e));
+}
+
+function abrirPanelEmoji(abrir) {
+  const panel = $("#panelEmoji");
+  panel.hidden = !abrir;
+  $("#btnEmoji").setAttribute("aria-expanded", abrir);
+  if (abrir) (panel.querySelector('[aria-selected="true"]') || panel.querySelector(".emoji-op")).focus();
+}
+
+function armarPanelEmoji() {
+  $("#panelEmoji").innerHTML = Object.entries(EMOJIS)
+    .map(([grupo, lista]) => `<div class="emoji-grupo">${grupo}</div><div class="emoji-grid" role="listbox" aria-label="${grupo}">${
+      lista.map((e) => `<button type="button" class="emoji-op" role="option" data-emoji="${e}" aria-selected="false" title="${e}">${e}</button>`).join("")
+    }</div>`)
+    .join("");
+}
+
 /* ---------- Formulario ---------- */
 function pintarColores(sel) {
   $("#selectorColor").innerHTML = Object.entries(COLORES)
@@ -199,7 +229,8 @@ function abrirFormulario(id = null) {
   f.repo.value = a.repo || "";
   f.categoria.value = a.categoria || "";
   f.estado.value = a.estado || "idea";
-  f.icono.value = a.icono || "";
+  elegirEmoji(a.icono || "");
+  abrirPanelEmoji(false);
   f.fecha.value = a.fecha || "";
   f.etiquetas.value = (a.etiquetas || []).join(", ");
   f.notas.value = a.notas || "";
@@ -274,7 +305,27 @@ function importar(e) {
 /* ---------- Eventos ---------- */
 document.addEventListener("DOMContentLoaded", async () => {
   await cargar();
+  armarPanelEmoji();
   pintar();
+
+  $("#btnEmoji").addEventListener("click", () => abrirPanelEmoji($("#panelEmoji").hidden));
+  $("#panelEmoji").addEventListener("click", (e) => {
+    const op = e.target.closest(".emoji-op");
+    if (!op) return;
+    elegirEmoji(op.dataset.emoji);
+    abrirPanelEmoji(false);
+    $("#btnEmoji").focus();
+  });
+  $("#panelEmoji").addEventListener("keydown", (e) => {
+    const ops = [...document.querySelectorAll(".emoji-op")];
+    const i = ops.indexOf(document.activeElement);
+    const salto = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[e.key];
+    if (salto && i >= 0) { e.preventDefault(); ops[Math.max(0, Math.min(ops.length - 1, i + salto))].focus(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); abrirPanelEmoji(false); $("#btnEmoji").focus(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".emoji-picker")) abrirPanelEmoji(false);
+  });
 
   ["#buscar", "#filtroCategoria", "#filtroEstado", "#orden"].forEach((s) => $(s).addEventListener("input", pintar));
   $("#btnNueva").addEventListener("click", () => abrirFormulario());
