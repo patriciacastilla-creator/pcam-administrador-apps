@@ -106,5 +106,23 @@
     "notas": "",
     "favorita": false,
     "color": "lavanda"
+  },
+  {
+    "id": "ebba33bb-d088-41df-8abc-8491a7a9b021",
+    "nombre": "Estructura de datos",
+    "descripcion": "",
+    "url": "",
+    "repo": "",
+    "categoria": "",
+    "estado": "publicada",
+    "icono": "🦋",
+    "fecha": "2026-12-03",
+    "etiquetas": [
+      "alumnos",
+      "docentes"
+    ],
+    "notas": "",
+    "favorita": false,
+    "color": "lavanda"
   }
 ]
