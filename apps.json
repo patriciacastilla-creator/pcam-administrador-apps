@@ -124,5 +124,20 @@
     "notas": "",
     "favorita": false,
     "color": "lavanda"
+  },
+  {
+    "id": "9e6ceae0-6444-443b-b951-8f84e7206d9e",
+    "nombre": "POO",
+    "descripcion": "",
+    "url": "",
+    "repo": "",
+    "categoria": "",
+    "estado": "publicada",
+    "icono": "",
+    "fecha": "2026-12-03",
+    "etiquetas": [],
+    "notas": "",
+    "favorita": false,
+    "color": "lavanda"
   }
 ]
