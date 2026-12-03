@@ -91,5 +91,20 @@
     "fecha": "2026-10-20",
     "notas": "Ejemplo: editá o eliminá esta tarjeta.",
     "favorita": false
+  },
+  {
+    "id": "0ed826df-b16b-412a-9f11-827d57dc69cc",
+    "nombre": "Circuito EFA",
+    "descripcion": "",
+    "url": "",
+    "repo": "",
+    "categoria": "",
+    "estado": "idea",
+    "icono": "",
+    "fecha": "2026-12-03",
+    "etiquetas": [],
+    "notas": "",
+    "favorita": false,
+    "color": "lavanda"
   }
 ]
