@@ -89,10 +89,29 @@ async function verificarToken(t) {
   const usuario = await ru.json();
   if ((usuario.login || "").toLowerCase() !== GITHUB.duena.toLowerCase())
     throw new Error("Esta llave no pertenece a la cuenta dueña del panel.");
-  const rr = await fetch(`https://api.github.com/repos/${GITHUB.duena}/${GITHUB.repo}`, { headers: h });
-  const repo = rr.ok ? await rr.json() : null;
-  if (repo && repo.permissions && repo.permissions.push === false)
-    throw new Error("La llave no tiene permiso para guardar cambios (Contents: Read and write).");
+}
+
+const MSG_SIN_PERMISO =
+  "Tu llave sirve para entrar pero NO para guardar. En GitHub, editá la llave: " +
+  "en “Repository access” elegí “Only select repositories” → pcam-administrador-apps, " +
+  "y en “Permissions → Contents” elegí “Read and write”. Después guardá y volvé a intentar.";
+
+// Prueba real de escritura: crea una rama temporal y la borra enseguida.
+// No cambia ningún archivo ni la lista de aplicaciones.
+async function probarEscritura(t) {
+  const h = { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json" };
+  const base = `https://api.github.com/repos/${GITHUB.duena}/${GITHUB.repo}/git`;
+  const rm = await fetch(`${base}/ref/heads/${GITHUB.rama}?t=${Date.now()}`, { headers: h, cache: "no-store" });
+  if (rm.status === 401) throw new Error("La llave no es válida o ya venció. Creá una nueva.");
+  if (rm.status === 403 || rm.status === 404) throw new Error(MSG_SIN_PERMISO);
+  if (!rm.ok) throw new Error("No se pudo comprobar la llave. Probá de nuevo en un momento.");
+  const sha = (await rm.json()).object.sha;
+  const rama = `pcam-prueba-${Date.now()}`;
+  const rc = await fetch(`${base}/refs`, { method: "POST", headers: { ...h, "Content-Type": "application/json" }, body: JSON.stringify({ ref: `refs/heads/${rama}`, sha }) });
+  if (rc.status === 401) throw new Error("La llave no es válida o ya venció. Creá una nueva.");
+  if (rc.status === 403 || rc.status === 404) throw new Error(MSG_SIN_PERMISO);
+  if (!rc.ok) throw new Error("No se pudo comprobar el permiso de escritura. Probá de nuevo.");
+  await fetch(`${base}/refs/heads/${rama}`, { method: "DELETE", headers: h }).catch(() => {});
 }
 
 async function cargarDesdeGitHub() {
@@ -113,7 +132,7 @@ async function cargar() {
       return;
     } catch (e) {
       esAdmin = false;
-      if (/válida|venció|pertenece|permiso/.test(e.message)) cerrarSesion(true);
+      if (/válida|venció|pertenece/.test(e.message)) cerrarSesion(true);
       aviso(e.message);
     }
   }
@@ -138,7 +157,8 @@ async function guardar(mensaje = "Actualiza la lista de aplicaciones") {
       aviso("La lista cambió desde otro dispositivo. Se recargó: repetí el cambio.");
       return "recargado";
     }
-    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("La llave ya no tiene permiso. Volvé a ingresar.");
+    if (r.status === 401) { cerrarSesion(true); throw new Error("La llave venció o fue borrada en GitHub. Creá una nueva y volvé a ingresar."); }
+    if (r.status === 403 || r.status === 404) throw new Error(MSG_SIN_PERMISO);
     if (!r.ok) throw new Error("No se pudo guardar. Revisá tu conexión.");
     shaArchivo = (await r.json()).content.sha;
     aviso("Guardado ✓ · La página pública se actualiza en 1–2 minutos");
@@ -183,6 +203,7 @@ async function ingresar(e) {
   btn.textContent = "Comprobando…";
   try {
     await verificarToken(t);
+    await probarEscritura(t);
     token = t;
     try { localStorage.setItem(CLAVE_TOKEN, t); } catch {}
     esAdmin = true;
@@ -291,7 +312,7 @@ function aviso(texto, fijo = false) {
   t.textContent = texto;
   t.classList.add("show");
   clearTimeout(aviso._t);
-  if (!fijo) aviso._t = setTimeout(() => t.classList.remove("show"), 3200);
+  if (!fijo) aviso._t = setTimeout(() => t.classList.remove("show"), texto.length > 80 ? 12000 : 3200);
 }
 
 /* ---------- Selector de emojis ---------- */

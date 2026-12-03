@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -138,16 +138,17 @@
         <label>Llave de acceso
           <input type="password" id="inputToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required />
         </label>
-        <p class="login-error" id="loginError" hidden></p>
+        <p class="login-error" id="loginError" role="alert" hidden></p>
         <details>
           <summary>¿Cómo consigo mi llave?</summary>
           <ol>
             <li>Abrí <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a> (con tu cuenta iniciada).</li>
             <li><strong>Token name:</strong> PCAM panel. <strong>Expiration:</strong> la fecha que quieras (por ejemplo, 1 año).</li>
-            <li><strong>Repository access:</strong> “Only select repositories” → elegí <em>pcam-administrador-apps</em>.</li>
-            <li><strong>Permissions → Repository permissions → Contents:</strong> “Read and write”.</li>
+            <li><strong>Repository access:</strong> cambiá la opción que viene marcada (“Public repositories”) por <strong>“Only select repositories”</strong> y elegí <em>pcam-administrador-apps</em>.</li>
+            <li>Aparece <strong>Permissions</strong>: tocá <strong>Add permissions</strong> (o “Repository permissions”), buscá <strong>Contents</strong> y elegí <strong>“Read and write”</strong>.</li>
             <li>Tocá <strong>Generate token</strong>, copiá la llave y pegala acá.</li>
           </ol>
+          <p class="nota">¿Ya tenés una llave que no guarda? No hace falta crear otra: entrá a <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">tus llaves</a>, abrí “PCAM panel”, tocá <strong>Edit</strong> y corregí los pasos 3 y 4.</p>
           <p class="nota">La llave queda guardada solo en este navegador. No la compartas con nadie: es como una contraseña.</p>
         </details>
       </div>
@@ -161,6 +162,6 @@
 
   <div id="toast" role="status"></div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

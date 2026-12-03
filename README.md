@@ -33,11 +33,13 @@ Un panel personal, elegante y en tonos pastel, para tener **todas mis aplicacion
 
 1. Abrí https://github.com/settings/personal-access-tokens/new (con tu cuenta iniciada).
 2. **Token name:** PCAM panel · **Expiration:** la fecha que quieras (por ejemplo, 1 año).
-3. **Repository access:** *Only select repositories* → `pcam-administrador-apps`.
-4. **Permissions → Repository permissions → Contents:** *Read and write*.
+3. **Repository access:** cambiá la opción que viene marcada (*Public repositories*) por **Only select repositories** → `pcam-administrador-apps`.
+4. **Permissions:** tocá *Add permissions* (o *Repository permissions*), buscá **Contents** y elegí **Read and write**.
 5. **Generate token** → copiá la llave → en el panel tocá **🔒 Ingresar** y pegala.
 
 > ⚠️ La llave es como una contraseña: no la compartas. Queda guardada solo en el navegador donde la pegaste. En una computadora compartida, tocá **Salir** al terminar.
+> **¿El panel dice que tu llave “sirve para entrar pero no para guardar”?** Le faltan los pasos 3 o 4. No hace falta crear otra: en https://github.com/settings/personal-access-tokens abrí la llave, tocá **Edit**, corregí esos pasos y guardá.
+>
 > Si la llave vence o la borrás en GitHub, el panel vuelve a modo visita: creá una nueva y volvé a ingresar.
 
 Después de guardar, la página pública tarda **1–2 minutos** en mostrar el cambio.
